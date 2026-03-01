@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CPRED — Personagem</title>
+    <meta name="description" content="Ficha detalhada de personagem Cyberpunk RED">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* ─── Ficha layout ─── */
+        .ficha-wrap {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 1.5rem;
+            align-items: start;
+        }
+
+        /* ─── Photo panel ─── */
+        .photo-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            position: sticky;
+            top: 72px;
+        }
+
+        .photo-frame {
+            position: relative;
+            aspect-ratio: 3/4;
+            background: var(--bg3);
+            border: 2px solid var(--red-dark);
+            border-radius: var(--radius);
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .photo-frame::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border: 1px solid rgba(204, 0, 0, .2);
+            z-index: 1;
+            border-radius: var(--radius);
+        }
+
+        /* corner decorations */
+        .photo-frame::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 18px;
+            height: 18px;
+            border-top: 3px solid var(--red);
+            border-left: 3px solid var(--red);
+            z-index: 2;
+        }
+
+        .photo-corner-br {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 18px;
+            height: 18px;
+            border-bottom: 3px solid var(--red);
+            border-right: 3px solid var(--red);
+            z-index: 2;
+        }
+
+        .photo-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transition: transform .4s ease;
+        }
+
+        .photo-frame:hover .photo-img {
+            transform: scale(1.04);
+        }
+
+        .photo-placeholder {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: .5rem;
+            color: var(--text-dim);
+        }
+
+        .photo-placeholder .icon {
+            font-size: 3.5rem;
+            opacity: .25;
+        }
+
+        .photo-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, .6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity var(--transition);
+            z-index: 3;
+            font-family: var(--font-hud);
+            font-size: .7rem;
+            font-weight: 700;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+            color: var(--red-bright);
+        }
+
+        .photo-frame:hover .photo-overlay {
+            opacity: 1;
+        }
+
+        /* ─── ID card (nome, alcunha, cargo) ─── */
+        .id-card {
+            background: var(--bg2);
+            border: 1px solid var(--border2);
+            border-radius: var(--radius);
+            padding: 1rem 1.1rem;
+            position: relative;
+        }
+
+        .id-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, var(--red), transparent);
+        }
+
+        /* ─── Stats grid (como na ficha) ─── */
+        .stats-section {
+            background: var(--bg2);
+            border: 1px solid var(--border2);
+            border-radius: var(--radius);
+            padding: 1.2rem;
+            position: relative;
+        }
+
+        .stats-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 3px;
+            height: 100%;
+            background: var(--red);
+        }
+
+        .stats-section h3 {
+            font-family: var(--font-hud);
+            font-size: .7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .15em;
+            color: var(--text-label);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: .6rem;
+        }
+
+        .stats-section h3::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border2);
+        }
+
+        .stat-field {
+            display: flex;
+            flex-direction: column;
+            gap: .25rem;
+        }
+
+        .stat-field label {
+            font-family: var(--font-hud);
+            font-size: .58rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .15em;
+            color: var(--text-label);
+        }
+
+        .stat-field input {
+            font-family: var(--font-hud);
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--text);
+            text-align: center;
+            background: var(--bg3);
+            border: 1px solid var(--border2);
+            border-radius: var(--radius);
+            padding: .5rem .4rem;
+        }
+
+        .stat-field input:focus {
+            border-color: var(--red);
+            box-shadow: 0 0 0 2px var(--red-glow);
+            background: #1e0000;
+        }
+
+        .stat-field input[type="number"] {
+            -moz-appearance: textfield;
+        }
+
+        .stat-field input[type="number"]::-webkit-inner-spin-button {
+            opacity: 0;
+        }
+
+        .stat-field input[type="number"]::-webkit-outer-spin-button {
+            opacity: 0;
+        }
+
+        /* ─── Nivel badge ─── */
+        .nivel-badge {
+            display: flex;
+            align-items: center;
+            gap: .6rem;
+        }
+
+        .nivel-badge .nivel-val {
+            font-family: var(--font-hud);
+            font-size: 2rem;
+            font-weight: 900;
+            color: var(--red-bright);
+            text-shadow: 0 0 14px var(--red-glow);
+            min-width: 2.5rem;
+            text-align: center;
+        }
+
+        .nivel-badge .nivl-btns {
+            display: flex;
+            flex-direction: column;
+            gap: .2rem;
+        }
+
+        .nivel-badge .nivl-btns button {
+            background: var(--bg3);
+            border: 1px solid var(--border2);
+            color: var(--text);
+            cursor: pointer;
+            padding: .1rem .5rem;
+            font-size: .8rem;
+            border-radius: 2px;
+            line-height: 1.4;
+        }
+
+        .nivel-badge .nivl-btns button:hover {
+            border-color: var(--red);
+            color: var(--red-bright);
+        }
+
+        /* ─── Anotações ─── */
+        .anotacoes-area {
+            font-family: var(--font-mono);
+            font-size: .88rem;
+            line-height: 1.7;
+            min-height: 200px;
+            background: var(--bg3);
+            border: 1px solid var(--border2);
+            border-radius: var(--radius);
+            padding: .85rem;
+            color: var(--text);
+            width: 100%;
+            resize: vertical;
+        }
+
+        .anotacoes-area:focus {
+            border-color: var(--red);
+            box-shadow: 0 0 0 2px var(--red-glow);
+            background: #0e0000;
+        }
+
+        /* ─── Skill input row ─── */
+        .skill-add-row {
+            display: flex;
+            gap: .5rem;
+            align-items: center;
+        }
+
+        .skill-add-row input {
+            flex: 1;
+        }
+
+        /* ─── Danger zone ─── */
+        .danger-zone {
+            border: 1px solid #400;
+            border-radius: var(--radius);
+            padding: 1rem 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .danger-zone p {
+            font-size: .85rem;
+            color: var(--text-dim);
+        }
+
+        /* ─── Responsive ─── */
+        @media (max-width: 900px) {
+            .ficha-wrap {
+                grid-template-columns: 1fr;
+            }
+
+            .photo-panel {
+                position: static;
+            }
+
+            .photo-frame {
+                aspect-ratio: 4/3;
+                max-height: 300px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <a href="javascript:history.back()" class="btn btn-ghost btn-sm"><span>← Voltar</span></a>
+        <div class="navbar-brand glitch">CPRED <span>// Ficha</span></div>
+        <div class="navbar-actions">
+            <button class="btn btn-sm" onclick="salvarPersonagem()" id="btn-salvar"><span>💾 Salvar</span></button>
+        </div>
+    </nav>
+
+    <div class="page-wrap">
+
+        <input type="file" id="foto-input" accept="image/*" style="display:none"
+            onchange="handleFotoUpload(this.files[0])">
+
+        <div class="ficha-wrap" id="ficha-wrap">
+
+            <!-- ── Left column: foto + identificação ── -->
+            <div class="photo-panel">
+
+                <!-- Foto -->
+                <div class="photo-frame" onclick="document.getElementById('foto-input').click()" id="photo-frame"
+                    title="Clique para trocar foto">
+                    <div class="photo-corner-br"></div>
+                    <img class="photo-img" id="char-foto-img" src="" alt="" style="display:none">
+                    <div class="photo-placeholder" id="photo-placeholder">
+                        <div class="icon">📸</div>
+                        <div class="hud-label" style="letter-spacing:.1em">Upload Foto</div>
+                    </div>
+                    <div class="photo-overlay">📸 Trocar Foto</div>
+                </div>
+
+                <!-- ID Card -->
+                <div class="id-card">
+                    <div class="stat-field" style="margin-bottom:.75rem">
+                        <label>Nome Completo</label>
+                        <input type="text" id="char-nome" placeholder="Ex: Johnny Silverhand"
+                            style="text-align:left;font-size:.95rem">
+                    </div>
+                    <div class="stat-field" style="margin-bottom:.75rem">
+                        <label>Alcunha</label>
+                        <input type="text" id="char-alcunha" placeholder="Apelido de rua"
+                            style="text-align:left;font-size:.95rem">
+                    </div>
+                    <div class="grid-2" style="gap:.6rem">
+                        <div class="stat-field">
+                            <label>Cargo</label>
+                            <input type="text" id="char-cargo" placeholder="Solo, Fixer…" style="font-size:.9rem">
+                        </div>
+                        <div class="stat-field">
+                            <label>Categoria</label>
+                            <input type="text" id="char-categoria" placeholder="Aliado…" style="font-size:.9rem">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Nível -->
+                <div class="stats-section">
+                    <h3>Nível</h3>
+                    <div class="nivel-badge">
+                        <div class="nivel-val" id="nivel-val">1</div>
+                        <div class="nivl-btns">
+                            <button onclick="changeNivel(1)" title="Aumentar nível">▲</button>
+                            <button onclick="changeNivel(-1)" title="Reduzir nível">▼</button>
+                        </div>
+                        <span style="font-family:var(--font-mono);font-size:.75rem;color:var(--text-dim)">// XP
+                            acumulado</span>
+                    </div>
+                </div>
+
+                <!-- HP -->
+                <div class="stats-section">
+                    <h3>Pontos de Vida</h3>
+                    <div id="hp-selector"></div>
+                </div>
+
+            </div>
+
+            <!-- ── Right column: stats + habilidades + anotações ── -->
+            <div style="display:flex;flex-direction:column;gap:1.2rem">
+
+                <!-- Stats grid – inspirado na ficha ─── -->
+                <div class="stats-section">
+                    <h3>Atributos</h3>
+                    <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:.6rem" id="attrs-grid">
+                        <!-- Rendered by JS -->
+                    </div>
+                </div>
+
+                <!-- Habilidades ─── -->
+                <div class="stats-section">
+                    <h3>Habilidades</h3>
+                    <div class="skill-add-row" style="margin-bottom:.8rem">
+                        <input type="text" id="skill-input" placeholder="Ex: Combate, Haching, Stealth…"
+                            onkeydown="if(event.key==='Enter')addSkill()">
+                        <button class="btn btn-sm" onclick="addSkill()" id="btn-add-skill"><span>+
+                                Adicionar</span></button>
+                    </div>
+                    <div class="skill-list" id="skill-list"></div>
+                </div>
+
+                <!-- Anotações ─── -->
+                <div class="stats-section">
+                    <h3>Anotações</h3>
+                    <textarea class="anotacoes-area" id="char-anotacoes"
+                        placeholder="Notas sobre o personagem, missões, contatos, segredos…"></textarea>
+                </div>
+
+                <!-- Campanha vinculada ─── -->
+                <div class="stats-section" id="camp-link-section" style="display:none">
+                    <h3>Campanha Vinculada</h3>
+                    <div id="camp-link-info" style="font-size:.9rem;color:var(--text-dim)"></div>
+                </div>
+
+                <!-- Danger zone -->
+                <div class="danger-zone">
+                    <div>
+                        <strong style="color:#f44;font-family:var(--font-hud);font-size:.75rem;letter-spacing:.1em">ZONA
+                            DE PERIGO</strong>
+                        <p>Esta ação irá excluir o personagem permanentemente.</p>
+                    </div>
+                    <button class="btn btn-danger btn-sm" onclick="deletarPersonagem()" id="btn-deletar"><span>🗑
+                            Excluir Personagem</span></button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <div id="toast-container"></div>
+
+    <script src="data.js"></script>
+    <script src="ui.js"></script>
+    <script>
+        const params = new URLSearchParams(location.search);
+        const charId = params.get('id');
+        let personagem = null;
+
+        /* ── Atributos da ficha ─────────────────────── */
+        const ATTRS = [
+            { key: 'int', label: 'INT' },
+            { key: 'ref', label: 'REF' },
+            { key: 'des', label: 'DES' },
+            { key: 'tec', label: 'TEC' },
+            { key: 'mor', label: 'MOR' },
+            { key: 'vont', label: 'VONT' },
+            { key: 'sorte', label: 'SORTE' },
+            { key: 'mov', label: 'MOV' },
+            { key: 'corpo', label: 'CORPO' },
+            { key: 'emp', label: 'EMP' },
+        ];
+
+        /* ── Load personagem ────────────────────────── */
+        function loadPersonagem() {
+            personagem = DB.getPersonagem(charId);
+            if (!personagem) {
+                // new character
+                if (charId) {
+                    alert('Personagem não encontrado!'); location.href = 'index.html'; return;
+                }
+                personagem = { id: DB.uid(), hpAtual: 40, hpMax: 40, nivel: 1, habilidades: [] };
+                DB.upsertPersonagem(personagem);
+                location.search = `?id=${personagem.id}`;
+                return;
+            }
+
+            document.title = `CPRED — ${personagem.nome || 'Personagem'}`;
+
+            // Basic fields
+            document.getElementById('char-nome').value = personagem.nome || '';
+            document.getElementById('char-alcunha').value = personagem.alcunha || '';
+            document.getElementById('char-cargo').value = personagem.cargo || '';
+            document.getElementById('char-categoria').value = personagem.categoria || '';
+            document.getElementById('char-anotacoes').value = personagem.anotacoes || '';
+
+            // Foto
+            if (personagem.foto) {
+                document.getElementById('char-foto-img').src = personagem.foto;
+                document.getElementById('char-foto-img').style.display = 'block';
+                document.getElementById('photo-placeholder').style.display = 'none';
+            }
+
+            // Nivel
+            document.getElementById('nivel-val').textContent = personagem.nivel || 1;
+
+            // HP
+            UI.renderHpSelector(
+                document.getElementById('hp-selector'),
+                personagem.hpAtual || 40,
+                personagem.hpMax || 40,
+                (cur, max) => { personagem.hpAtual = cur; personagem.hpMax = max; autoSave(); }
+            );
+
+            // Attrs
+            renderAttrs();
+
+            // Habilidades
+            renderSkills();
+
+            // Campanha vinculada
+            if (personagem.campanhaId) {
+                const camp = DB.getCampanha(personagem.campanhaId);
+                if (camp) {
+                    document.getElementById('camp-link-section').style.display = 'block';
+                    document.getElementById('camp-link-info').innerHTML =
+                        `<a href="campanha.html?id=${camp.id}" style="color:var(--red-bright)">⚡ ${camp.nome || 'Campanha'}</a>`;
+                }
+            }
+        }
+
+        /* ── Render attr fields ─────────────────────── */
+        function renderAttrs() {
+            const grid = document.getElementById('attrs-grid');
+            grid.innerHTML = ATTRS.map(a => `
+    <div class="stat-field">
+      <label>${a.label}</label>
+      <input type="number" min="1" max="10" value="${personagem[a.key] || ''}"
+        id="attr-${a.key}"
+        placeholder="—"
+        onchange="personagem['${a.key}']=+this.value||null;autoSave()">
+    </div>`).join('');
+        }
+
+        /* ── Nivel ──────────────────────────────────── */
+        function changeNivel(delta) {
+            personagem.nivel = Math.max(1, (personagem.nivel || 1) + delta);
+            document.getElementById('nivel-val').textContent = personagem.nivel;
+            autoSave();
+        }
+
+        /* ── Habilidades ────────────────────────────── */
+        function addSkill() {
+            const input = document.getElementById('skill-input');
+            const val = input.value.trim();
+            if (!val) return;
+            if (!personagem.habilidades) personagem.habilidades = [];
+            if (personagem.habilidades.includes(val)) {
+                UI.showToast('Habilidade já existe!', 'error'); return;
+            }
+            personagem.habilidades.push(val);
+            input.value = '';
+            renderSkills();
+            autoSave();
+        }
+
+        function removeSkill(idx) {
+            personagem.habilidades.splice(idx, 1);
+            renderSkills();
+            autoSave();
+        }
+
+        function renderSkills() {
+            const list = document.getElementById('skill-list');
+            const skills = personagem.habilidades || [];
+            if (!skills.length) {
+                list.innerHTML = `<span style="color:var(--text-dim);font-size:.85rem">Nenhuma habilidade cadastrada.</span>`;
+                return;
+            }
+            list.innerHTML = skills.map((s, i) => `
+    <span class="skill-pill">
+      ${escHtml(s)}
+      <span class="remove" onclick="removeSkill(${i})" title="Remover">✕</span>
+    </span>`).join('');
+        }
+
+        /* ── Foto upload ────────────────────────────── */
+        function handleFotoUpload(file) {
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = e => {
+                const dataUrl = e.target.result;
+                personagem.foto = dataUrl;
+                personagem.fotoArquivo = `assets/fotos/${file.name}`;
+                document.getElementById('char-foto-img').src = dataUrl;
+                document.getElementById('char-foto-img').style.display = 'block';
+                document.getElementById('photo-placeholder').style.display = 'none';
+                autoSave();
+                UI.showToast('Foto atualizada!', 'success');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        /* ── Save ───────────────────────────────────── */
+        function colectarDados() {
+            personagem.nome = document.getElementById('char-nome').value.trim();
+            personagem.alcunha = document.getElementById('char-alcunha').value.trim();
+            personagem.cargo = document.getElementById('char-cargo').value.trim();
+            personagem.categoria = document.getElementById('char-categoria').value.trim();
+            personagem.anotacoes = document.getElementById('char-anotacoes').value;
+            ATTRS.forEach(a => {
+                const v = +(document.getElementById(`attr-${a.key}`)?.value);
+                personagem[a.key] = v || null;
+            });
+        }
+
+        let autoSaveTimer = null;
+        function autoSave() {
+            clearTimeout(autoSaveTimer);
+            autoSaveTimer = setTimeout(() => salvarPersonagem(true), 800);
+        }
+
+        function salvarPersonagem(silent = false) {
+            colectarDados();
+            DB.upsertPersonagem(personagem);
+            document.title = `CPRED — ${personagem.nome || 'Personagem'}`;
+            if (!silent) UI.showToast('Personagem salvo!', 'success');
+        }
+
+        /* ── Delete ─────────────────────────────────── */
+        async function deletarPersonagem() {
+            const ok = await UI.confirmModal(`Excluir permanentemente <strong>${escHtml(personagem.nome || 'este personagem')}</strong>?`);
+            if (!ok) return;
+            DB.deletePersonagem(charId);
+            UI.showToast('Personagem excluído.', 'info');
+            setTimeout(() => location.href = 'index.html', 600);
+        }
+
+        /* ── Auto-save on field change ──────────────── */
+        ['char-nome', 'char-alcunha', 'char-cargo', 'char-categoria', 'char-anotacoes'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.addEventListener('input', () => autoSave());
+        });
+
+        /* ── Helpers ─────────────────────────────────── */
+        function escHtml(s = '') {
+            return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+
+        /* ── Init ────────────────────────────────────── */
+        loadPersonagem();
+    </script>
+</body>
+
+</html>
