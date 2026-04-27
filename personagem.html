@@ -657,7 +657,12 @@
         }
 
         /* ── Init ────────────────────────────────────── */
-        loadPersonagem();
+        DB.init().then(() => {
+            loadPersonagem();
+        }).catch(err => {
+            console.error('Erro ao inicializar:', err);
+            window.location.href = '/login.html';
+        });
     </script>
 </body>
 

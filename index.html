@@ -488,9 +488,14 @@
         }
 
         /* ── Init ────────────────────────────────────── */
-        updateStats();
-        renderCamps();
-        renderChars();
+        DB.init().then(() => {
+            updateStats();
+            renderCamps();
+            renderChars();
+        }).catch(err => {
+            console.error('Erro ao inicializar:', err);
+            window.location.href = '/login.html';
+        });
 
     </script>
 </body>

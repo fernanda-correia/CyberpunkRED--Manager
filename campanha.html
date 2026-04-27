@@ -834,7 +834,12 @@
         }
 
         /* ── Init ──────────────────────────────────── */
-        loadCampanha();
+        DB.init().then(() => {
+            loadCampanha();
+        }).catch(err => {
+            console.error('Erro ao inicializar:', err);
+            window.location.href = '/login.html';
+        });
     </script>
 </body>
 

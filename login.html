@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cyberpunk RED Manager — Acesso</title>
+    <meta name="description" content="Login de acesso ao Cyberpunk RED Manager">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --red: #cc0000;
+            --red-bright: #ff2020;
+            --red-dark: #8a0000;
+            --red-glow: rgba(204, 0, 0, .45);
+            --neon-cyan: #00e5ff;
+            --bg: #0a0a0a;
+            --bg2: #111111;
+            --bg3: #1a1a1a;
+            --border2: rgba(204, 0, 0, .35);
+            --text: #e8e8e8;
+            --text-dim: #888;
+            --text-label: #cc4444;
+            --font-hud: 'Orbitron', sans-serif;
+            --font-body: 'Rajdhani', sans-serif;
+            --font-mono: 'Share Tech Mono', monospace;
+            --radius: 4px;
+            --transition: .2s ease;
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            height: 100%;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* ── Scanlines ── */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background: repeating-linear-gradient(0deg,
+                    transparent,
+                    transparent 2px,
+                    rgba(0, 0, 0, .07) 2px,
+                    rgba(0, 0, 0, .07) 4px);
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        /* ── Animated background grid ── */
+        body::after {
+            content: '';
+            position: fixed;
+            inset: -50%;
+            background:
+                linear-gradient(rgba(204, 0, 0, .03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(204, 0, 0, .03) 1px, transparent 1px);
+            background-size: 60px 60px;
+            animation: grid-scroll 20s linear infinite;
+            z-index: 0;
+        }
+
+        @keyframes grid-scroll {
+            0% {
+                transform: translate(0, 0) rotate(0deg);
+            }
+
+            100% {
+                transform: translate(60px, 60px) rotate(0deg);
+            }
+        }
+
+        /* ── Ambient glow ── */
+        .ambient-glow {
+            position: fixed;
+            width: 500px;
+            height: 500px;
+            border-radius: 50%;
+            filter: blur(150px);
+            opacity: .15;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .ambient-glow.g1 {
+            top: -100px;
+            left: -100px;
+            background: var(--red);
+            animation: pulse-glow 6s ease-in-out infinite alternate;
+        }
+
+        .ambient-glow.g2 {
+            bottom: -150px;
+            right: -100px;
+            background: var(--red-dark);
+            animation: pulse-glow 8s ease-in-out infinite alternate-reverse;
+        }
+
+        @keyframes pulse-glow {
+            0% {
+                opacity: .08;
+                transform: scale(1);
+            }
+
+            100% {
+                opacity: .2;
+                transform: scale(1.2);
+            }
+        }
+
+        /* ── Login container ── */
+        .login-container {
+            position: relative;
+            z-index: 10;
+            width: min(92vw, 440px);
+        }
+
+        .login-box {
+            background: rgba(17, 17, 17, .92);
+            border: 1px solid var(--border2);
+            border-radius: var(--radius);
+            padding: 2.5rem 2.2rem;
+            position: relative;
+            backdrop-filter: blur(12px);
+            box-shadow:
+                0 0 60px rgba(204, 0, 0, .08),
+                0 25px 80px rgba(0, 0, 0, .6);
+        }
+
+        /* ── Corner decorations ── */
+        .corner {
+            position: absolute;
+            width: 18px;
+            height: 18px;
+        }
+
+        .corner.tl {
+            top: -1px;
+            left: -1px;
+            border-top: 2px solid var(--red);
+            border-left: 2px solid var(--red);
+        }
+
+        .corner.tr {
+            top: -1px;
+            right: -1px;
+            border-top: 2px solid var(--red);
+            border-right: 2px solid var(--red);
+        }
+
+        .corner.bl {
+            bottom: -1px;
+            left: -1px;
+            border-bottom: 2px solid var(--red);
+            border-left: 2px solid var(--red);
+        }
+
+        .corner.br {
+            bottom: -1px;
+            right: -1px;
+            border-bottom: 2px solid var(--red);
+            border-right: 2px solid var(--red);
+        }
+
+        /* ── Neon top line ── */
+        .login-box::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 20px;
+            right: 20px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent 0%, var(--red) 30%, var(--red-bright) 50%, var(--red) 70%, transparent 100%);
+            box-shadow: 0 0 15px var(--red-glow), 0 0 30px var(--red-glow);
+        }
+
+        /* ── Header ── */
+        .login-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .login-sub {
+            font-family: var(--font-mono);
+            font-size: .75rem;
+            color: var(--red);
+            letter-spacing: .25em;
+            text-transform: uppercase;
+            margin-bottom: .8rem;
+            animation: flicker 3s infinite;
+        }
+
+        @keyframes flicker {
+
+            0%,
+            97%,
+            100% {
+                opacity: 1;
+            }
+
+            98% {
+                opacity: .4;
+            }
+
+            99% {
+                opacity: .9;
+            }
+        }
+
+        .login-title {
+            font-family: var(--font-hud);
+            font-size: clamp(1.3rem, 4vw, 1.8rem);
+            font-weight: 900;
+            color: var(--red-bright);
+            text-shadow: 0 0 20px var(--red-glow);
+            text-transform: uppercase;
+            letter-spacing: .15em;
+            line-height: 1.3;
+            position: relative;
+            animation: glitch-shift 4s infinite;
+        }
+
+        .login-title span {
+            color: var(--text-dim);
+            font-size: .6em;
+            display: block;
+            letter-spacing: .3em;
+            margin-top: .3rem;
+        }
+
+        @keyframes glitch-shift {
+
+            0%,
+            92%,
+            100% {
+                text-shadow: 0 0 18px var(--red-glow);
+            }
+
+            93% {
+                text-shadow: -2px 0 var(--neon-cyan), 2px 0 var(--red-bright);
+            }
+
+            95% {
+                text-shadow: 2px 0 var(--neon-cyan), -2px 0 var(--red-bright);
+            }
+
+            97% {
+                text-shadow: 0 0 18px var(--red-glow);
+            }
+        }
+
+        /* ── Decorative line ── */
+        .login-divider {
+            display: flex;
+            align-items: center;
+            gap: .8rem;
+            margin-bottom: 1.8rem;
+        }
+
+        .login-divider::before,
+        .login-divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border2);
+        }
+
+        .login-divider span {
+            font-family: var(--font-mono);
+            font-size: .65rem;
+            color: var(--text-dim);
+            letter-spacing: .2em;
+            text-transform: uppercase;
+        }
+
+        /* ── Form ── */
+        .input-group {
+            margin-bottom: 1.2rem;
+        }
+
+        .input-group label {
+            display: block;
+            font-family: var(--font-hud);
+            font-size: .6rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .15em;
+            color: var(--text-label);
+            margin-bottom: .5rem;
+        }
+
+        .input-wrap {
+            position: relative;
+        }
+
+        .input-wrap .icon-lock {
+            position: absolute;
+            left: .8rem;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1rem;
+            opacity: .4;
+            pointer-events: none;
+        }
+
+        .input-wrap input {
+            width: 100%;
+            background: var(--bg3);
+            border: 1px solid var(--border2);
+            border-radius: var(--radius);
+            color: var(--text);
+            font-family: var(--font-mono);
+            font-size: 1rem;
+            letter-spacing: .15em;
+            padding: .75rem 1rem .75rem 2.6rem;
+            outline: none;
+            transition: border-color var(--transition), box-shadow var(--transition), background var(--transition);
+        }
+
+        .input-wrap input:focus {
+            border-color: var(--red);
+            box-shadow: 0 0 0 2px var(--red-glow), 0 0 20px rgba(204, 0, 0, .1);
+            background: #1e0000;
+        }
+
+        .input-wrap input::placeholder {
+            color: var(--text-dim);
+            letter-spacing: .1em;
+            font-size: .85rem;
+        }
+
+        /* ── Error message ── */
+        .error-msg {
+            font-family: var(--font-mono);
+            font-size: .78rem;
+            color: var(--red-bright);
+            text-align: center;
+            min-height: 1.4rem;
+            margin-bottom: .5rem;
+            text-shadow: 0 0 10px var(--red-glow);
+            transition: opacity var(--transition);
+        }
+
+        .error-msg:empty {
+            opacity: 0;
+        }
+
+        /* ── Submit button ── */
+        .btn-login {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: .6rem;
+            width: 100%;
+            font-family: var(--font-hud);
+            font-size: .8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .15em;
+            padding: .85rem 1.5rem;
+            border: 1px solid var(--red);
+            background: transparent;
+            color: var(--red-bright);
+            cursor: pointer;
+            clip-path: polygon(10px 0%, 100% 0%, calc(100% - 10px) 100%, 0% 100%);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-login::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: var(--red);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform .3s ease;
+            z-index: 0;
+        }
+
+        .btn-login:hover::before {
+            transform: scaleX(1);
+        }
+
+        .btn-login:hover {
+            color: #fff;
+            box-shadow: 0 0 25px var(--red-glow);
+        }
+
+        .btn-login span {
+            position: relative;
+            z-index: 1;
+        }
+
+        .btn-login:disabled {
+            opacity: .5;
+            pointer-events: none;
+        }
+
+        /* ── Loading spinner ── */
+        .spinner {
+            display: none;
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255, 255, 255, .2);
+            border-top-color: var(--red-bright);
+            border-radius: 50%;
+            animation: spin .6s linear infinite;
+            position: relative;
+            z-index: 1;
+        }
+
+        .btn-login.loading .spinner {
+            display: block;
+        }
+
+        .btn-login.loading span {
+            display: none;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* ── Footer ── */
+        .login-footer {
+            text-align: center;
+            margin-top: 1.5rem;
+            font-family: var(--font-mono);
+            font-size: .65rem;
+            color: var(--text-dim);
+            letter-spacing: .1em;
+            opacity: .5;
+        }
+
+        /* ── Shake animation ── */
+        @keyframes shake {
+
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+
+            20% {
+                transform: translateX(-8px);
+            }
+
+            40% {
+                transform: translateX(8px);
+            }
+
+            60% {
+                transform: translateX(-4px);
+            }
+
+            80% {
+                transform: translateX(4px);
+            }
+        }
+
+        .shake {
+            animation: shake .4s ease;
+        }
+
+        /* ── Success flash ── */
+        @keyframes success-flash {
+            0% {
+                border-color: var(--border2);
+                box-shadow: none;
+            }
+
+            50% {
+                border-color: #00cc66;
+                box-shadow: 0 0 40px rgba(0, 204, 102, .3);
+            }
+
+            100% {
+                border-color: #00cc66;
+                box-shadow: 0 0 60px rgba(0, 204, 102, .2);
+            }
+        }
+
+        .login-box.success {
+            animation: success-flash .6s ease forwards;
+        }
+
+        .login-box.success::before {
+            background: linear-gradient(90deg, transparent 0%, #00cc66 30%, #00ff88 50%, #00cc66 70%, transparent 100%);
+            box-shadow: 0 0 15px rgba(0, 204, 102, .5);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="ambient-glow g1"></div>
+    <div class="ambient-glow g2"></div>
+
+    <div class="login-container">
+        <div class="login-box" id="login-box">
+            <div class="corner tl"></div>
+            <div class="corner tr"></div>
+            <div class="corner bl"></div>
+            <div class="corner br"></div>
+
+            <div class="login-header">
+                <p class="login-sub">// Acesso Restrito //</p>
+                <h1 class="login-title">
+                    Cyberpunk RED
+                    <span>Campaign Manager</span>
+                </h1>
+            </div>
+
+            <div class="login-divider">
+                <span>Autenticação</span>
+            </div>
+
+            <form id="login-form" autocomplete="off">
+                <div class="input-group">
+                    <label for="password-input">Senha de Acesso</label>
+                    <div class="input-wrap">
+                        <span class="icon-lock">🔒</span>
+                        <input type="password" id="password-input" placeholder="Digite a senha…" autofocus
+                            autocomplete="off">
+                    </div>
+                </div>
+
+                <div class="error-msg" id="error-msg"></div>
+
+                <button type="submit" class="btn-login" id="btn-login">
+                    <span>⚡ Acessar Sistema</span>
+                    <div class="spinner"></div>
+                </button>
+            </form>
+
+            <div class="login-footer">
+                v1.0 — Sistema protegido
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('login-form');
+        const input = document.getElementById('password-input');
+        const errorEl = document.getElementById('error-msg');
+        const btnLogin = document.getElementById('btn-login');
+        const loginBox = document.getElementById('login-box');
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const password = input.value;
+            if (!password) { input.focus(); return; }
+
+            // Loading state
+            btnLogin.classList.add('loading');
+            btnLogin.disabled = true;
+            errorEl.textContent = '';
+
+            try {
+                const res = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ password })
+                });
+
+                if (res.ok) {
+                    // Limpa a senha da memória do input
+                    input.value = '';
+                    loginBox.classList.add('success');
+                    btnLogin.innerHTML = '<span style="color:#00ff88;z-index:1;position:relative">✔ Acesso Concedido</span>';
+                    setTimeout(() => {
+                        window.location.href = '/';
+                    }, 800);
+                } else {
+                    // Limpa a senha
+                    input.value = '';
+                    input.focus();
+                    errorEl.textContent = '✕ Senha incorreta. Tente novamente.';
+                    loginBox.classList.add('shake');
+                    setTimeout(() => loginBox.classList.remove('shake'), 500);
+                    btnLogin.classList.remove('loading');
+                    btnLogin.disabled = false;
+                }
+            } catch (err) {
+                errorEl.textContent = '✕ Erro de conexão. Tente novamente.';
+                btnLogin.classList.remove('loading');
+                btnLogin.disabled = false;
+            }
+        });
+
+        // Se já autenticado, redireciona
+        fetch('/api/check-auth')
+            .then(r => r.json())
+            .then(data => {
+                if (data.authenticated) window.location.href = '/';
+            });
+    </script>
+
+</body>
+
+</html>
